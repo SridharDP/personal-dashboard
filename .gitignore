@@ -1,0 +1,16 @@
+.env
+.env.local
+node_modules
+.next
+dist
+*.log
+prisma/dev.db
+prisma/dev.db-journal
+# Additional ignores
+.vercel/
+coverage/
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.env.*.local

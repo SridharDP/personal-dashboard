@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  currency       String          @default("INR")
+  createdAt      DateTime        @default(now())
+  holdings       Holding[]
+  bills          Bill[]
+  policies       InsurancePolicy[]
+  fireProfile    FireProfile?
+  tradeSetups    TradeSetup[]
+  jobPreferences JobPreference[]
+}
+
+model Holding {
+  id          String   @id @default(cuid())
+  userId      String
+  symbol      String
+  name        String
+  assetClass  String
+  market      String
+  quantity    Float
+  averageCost Float
+  currentPrice Float
+  currency    String   @default("INR")
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Bill {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  category    String
+  amount      Float
+  dueDate     DateTime
+  recurrence  String
+  status      String   @default("UPCOMING")
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model InsurancePolicy {
+  id          String   @id @default(cuid())
+  userId      String
+  provider    String
+  policyType  String
+  premium     Float
+  renewalDate DateTime
+  coverage    Float
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model FireProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  annualExpense    Float
+  targetCorpus     Float
+  currentCorpus    Float
+  monthlyInvesting Float
+  safeWithdrawalRate Float @default(4)
+  expectedReturn   Float   @default(10)
+  inflation        Float   @default(6)
+  user             User     @relation(fields: [userId], references: [id])
+}
+
+model MarketAsset {
+  id        String        @id @default(cuid())
+  symbol    String        @unique
+  name      String
+  market    String
+  category  String
+  prices    MarketPrice[]
+}
+
+model MarketPrice {
+  id        String      @id @default(cuid())
+  assetId   String
+  price     Float
+  changePct Float
+  asOf      DateTime
+  asset     MarketAsset @relation(fields: [assetId], references: [id])
+}
+
+model Ipo {
+  id              String     @id @default(cuid())
+  name            String
+  exchange        String
+  openDate        DateTime
+  closeDate       DateTime
+  priceBand       String
+  lotSize         Int
+  issueSizeCr     Float
+  gmpPct          Float
+  subscriptionX   Float
+  revenueGrowthPct Float
+  roePct          Float
+  debtToEquity    Float
+  nicheScore      Int
+  marketShareScore Int
+  score           IpoScore?
+}
+
+model IpoScore {
+  id                  String @id @default(cuid())
+  ipoId               String @unique
+  financialStrength   Int
+  businessQuality     Int
+  valuationComfort    Int
+  marketSentiment     Int
+  redFlagPenalty      Int
+  totalScore          Int
+  label               String
+  reasoning           String
+  ipo                 Ipo    @relation(fields: [ipoId], references: [id])
+}
+
+model MarketEvent {
+  id          String   @id @default(cuid())
+  type        String
+  headline    String
+  region      String
+  source      String
+  severity    Int
+  occurredAt  DateTime
+  summary     String
+  impacts     SectorImpact[]
+}
+
+model SectorImpact {
+  id            String      @id @default(cuid())
+  marketEventId String
+  sector        String
+  direction     String
+  confidence    Int
+  reason        String
+  marketEvent   MarketEvent @relation(fields: [marketEventId], references: [id])
+}
+
+model DailyMarketBias {
+  id          String   @id @default(cuid())
+  date        DateTime @unique
+  bias        String
+  cautionLevel Int
+  summary     String
+  actionNote  String
+  createdAt   DateTime @default(now())
+}
+
+model TradeSetup {
+  id          String   @id @default(cuid())
+  userId      String
+  symbol      String
+  name        String
+  setupType   String
+  entry       Float
+  stopLoss    Float
+  target      Float
+  timeframe   String
+  confidence  Int
+  status      String
+  thesis      String
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model JobPreference {
+  id              String @id @default(cuid())
+  userId          String
+  role            String
+  minPackageLpa   Float
+  locations       String
+  skills          String
+  user            User   @relation(fields: [userId], references: [id])
+}
+
+model JobListing {
+  id            String   @id @default(cuid())
+  title         String
+  company       String
+  location      String
+  packageLpa    Float?
+  applyUrl      String
+  source        String
+  requiredSkills String
+  postedAt      DateTime
+  score         JobScore?
+}
+
+model JobScore {
+  id              String @id @default(cuid())
+  jobListingId    String @unique
+  skillMatch      Int
+  salaryMatch     Int
+  locationMatch   Int
+  growthPotential Int
+  totalScore      Int
+  prepFocus       String
+  jobListing      JobListing @relation(fields: [jobListingId], references: [id])
+}
+
+model NewsItem {
+  id          String   @id @default(cuid())
+  title       String
+  category    String
+  source      String
+  url         String
+  publishedAt DateTime
+  summary     String
+  importance  Int
+}
